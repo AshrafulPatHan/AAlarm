@@ -1,5 +1,3 @@
-# photo-to-text
+# Lightweight alarm app for linux
 
-convert photo into text
-- start with eanglish text photo into unicode text
-- > Then move to work in bangla 
+Lightweight alarm app for linux in rust
