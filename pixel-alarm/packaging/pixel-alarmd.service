@@ -1,0 +1,17 @@
+[Unit]
+Description=Pixel Alarm scheduling daemon
+Documentation=https://github.com/ashraful-pathan/pixel-alarm
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/pixel-alarmd
+ExecStopPost=/bin/rm -f %t/pixel-alarm.sock
+Restart=on-failure
+RestartSec=2s
+# Keep notifications and the ring popup inside the user's graphical session.
+Environment=XDG_RUNTIME_DIR=%t
+
+[Install]
+WantedBy=default.target

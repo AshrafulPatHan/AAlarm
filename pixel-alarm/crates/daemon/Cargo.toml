@@ -1,0 +1,17 @@
+[package]
+name = "pixel-alarmd"
+description = "Headless scheduling daemon for pixel-alarm"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[[bin]]
+name = "pixel-alarmd"
+path = "src/main.rs"
+
+[dependencies]
+pixel-alarm-core = { workspace = true }
+jiff = { workspace = true }

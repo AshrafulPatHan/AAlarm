@@ -1,0 +1,20 @@
+[package]
+name = "pixel-alarm"
+description = "Pixel-art offline alarm clock for Linux"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[[bin]]
+name = "pixel-alarm"
+path = "src/main.rs"
+
+[dependencies]
+pixel-alarm-core = { workspace = true }
+eframe = { workspace = true }
+egui = { workspace = true }
+egui_extras = { workspace = true }
+jiff = { workspace = true }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" shape-rendering="crispEdges">
+  <rect width="64" height="64" fill="#0b1026"/>
+  <!-- bells -->
+  <path fill="#ff5c7a" d="M8 18h6v4H8zM12 14h6v4h-6zM50 18h6v4h-6zM46 14h6v4h-6z"/>
+  <!-- clock body -->
+  <path fill="#39ff88" d="M14 20h36v4H14zM10 24h4v20h-4zM50 24h4v20h-4zM14 44h36v4H14z"/>
+  <path fill="#111936" d="M18 24h28v20H18z"/>
+  <!-- hands -->
+  <path fill="#e8f1ff" d="M30 28h4v10h-4zM30 34h12v4H30z"/>
+  <!-- feet -->
+  <path fill="#39ff88" d="M16 48h6v4h-6zM42 48h6v4h-6z"/>
+  <!-- sound marks -->
+  <path fill="#ff5c7a" d="M4 28h3v3H4zM7 31h3v3H7zM4 34h3v3H4z"/>
+  <path fill="#ff5c7a" d="M57 28h3v3h-3zM54 31h3v3h-3zM57 34h3v3h-3z"/>
+</svg>

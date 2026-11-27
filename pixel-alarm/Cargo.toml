@@ -1,0 +1,73 @@
+[workspace]
+members = [
+    "crates/core",
+    "crates/daemon",
+    "crates/ring",
+    "crates/gui",
+]
+resolver = "2"
+
+# The root package exists only so that the workspace-level integration tests in
+# `tests/` are first-class cargo targets (`cargo test --workspace` runs them).
+# It contains no application code.
+[package]
+name = "pixel-alarm-workspace"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[lib]
+name = "pixel_alarm_workspace"
+path = "src/lib.rs"
+
+[dev-dependencies]
+pixel-alarm-core = { workspace = true }
+jiff = { workspace = true }
+serde = { workspace = true }
+toml = { workspace = true }
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+authors = ["Ashraful Pathan"]
+
+[workspace.dependencies]
+pixel-alarm-core = { path = "crates/core", version = "0.1.0" }
+anyhow = "1.0"
+directories = "6.0"
+jiff = { version = "0.2.46", default-features = false, features = [
+    "std",
+    "tz-system",
+    "tzdb-zoneinfo",
+] }
+serde = { version = "1.0", features = ["derive"] }
+toml = "1.2"
+
+eframe = { version = "0.37", default-features = false, features = [
+    "accesskit",
+    "clipboard",
+    "default_fonts",
+    "glow",
+    "links",
+    "wayland",
+    "x11",
+] }
+egui = "0.37"
+egui_extras = { version = "0.37", default-features = false, features = ["datepicker"] }
+rodio = { version = "0.23", default-features = false, features = [
+    "playback",
+    "vorbis",
+    "wav",
+] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

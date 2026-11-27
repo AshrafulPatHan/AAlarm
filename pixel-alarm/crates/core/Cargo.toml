@@ -1,0 +1,15 @@
+[package]
+name = "pixel-alarm-core"
+description = "Shared models, storage, scheduling and IPC for pixel-alarm"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+directories = { workspace = true }
+jiff = { workspace = true }
+serde = { workspace = true }
+toml = { workspace = true }

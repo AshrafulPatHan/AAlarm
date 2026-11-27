@@ -1,0 +1,21 @@
+[package]
+name = "pixel-ring"
+description = "Alarm window and audio for pixel-alarm"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[[bin]]
+name = "pixel-ring"
+path = "src/main.rs"
+
+[dependencies]
+pixel-alarm-core = { workspace = true }
+anyhow = { workspace = true }
+eframe = { workspace = true }
+egui = { workspace = true }
+jiff = { workspace = true }
+rodio = { workspace = true }

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Pixel Alarm
+GenericName=Alarm Clock
+Comment=Offline pixel-art alarm clock, timer and world clock
+Exec=pixel-alarm
+Icon=pixel-alarm
+Terminal=false
+Categories=Utility;Clock;
+Keywords=alarm;clock;timer;reminder;
+StartupNotify=true
+StartupWMClass=pixel-alarm
