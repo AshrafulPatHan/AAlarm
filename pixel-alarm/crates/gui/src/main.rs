@@ -395,11 +395,14 @@ impl App {
             .frame(
                 egui::Frame::NONE
                     .fill(self.palette.bg)
-                    .inner_margin(egui::Margin::symmetric(10, 8)),
+                    .inner_margin(egui::Margin::symmetric(8, 8)),
             )
             .show(root, |ui| {
                 ui.horizontal_wrapped(|ui| {
-                    ui.spacing_mut().item_spacing.x = 4.0;
+                    // Six tabs fit on one row at the default 480 px width; the
+                    // wrapped layout still works down to the 360 px minimum.
+                    ui.spacing_mut().item_spacing.x = 3.0;
+                    ui.spacing_mut().button_padding.x = 7.0;
                     for tab in Tab::ALL {
                         let response =
                             theme::tab_button(ui, tab.label(), self.tab == tab, self.palette);

@@ -296,22 +296,45 @@ Manual checks performed with a real X11 session:
 - one-time calendar alarm fired, ring popup showed the note, `S` snoozed it
 - one-shot alarm persisted as `enabled = false`; snooze remained scheduled
 - GUI tabs rendered with the daemon online and offline
+- calendar date-picker popup rendered using only the embedded pixel font
+- ring window raised/focused itself and kept Snooze/Dismiss visible with a
+  long scrolling note
 - custom tone decoding and fallback beep path
 - corrupt TOML backup/recovery
 
 ## Measured release output
 
-Built with the release profile in this repository on x86-64 Linux:
+Built with the release profile in this repository on x86-64 Linux (Intel HD
+530, Mesa 25.2, X11):
 
-| Binary | Size | Idle RSS |
-| --- | --- | --- |
-| `pixel-alarmd` | 0.83 MiB | 2.7 MiB |
-| `pixel-alarm` | 8.75 MiB | 84 MiB |
-| `pixel-ring` | 9.48 MiB | 90 MiB |
+| Binary | Size | Idle RSS | Idle CPU |
+| --- | --- | --- | --- |
+| `pixel-alarmd` | 0.83 MiB (867,072 B) | 2.7 MiB | 0.0% |
+| `pixel-alarm` | 5.88 MiB (6,167,256 B) | 84.6 MiB | 0.5% |
+| `pixel-ring` | 6.61 MiB (6,931,608 B) | 88.3 MiB | 15% while ringing |
 
 Sizes are stripped ELF files. RSS is `VmRSS` from `/proc/<pid>/status` after a
-few seconds of idle. The GUI and ring numbers include the GL/window stack and
-the embedded font; the daemon stays under 3 MiB.
+few seconds of idle; CPU is sampled over a 10-second window from
+`/proc/<pid>/stat`. The GUI and ring numbers are dominated by the GL/window
+stack and its driver, not by application heap. `pixel-ring` only exists while
+an alarm is ringing, so its CPU cost is not an idle cost.
+
+### Footprint against the original targets
+
+- **GUI binary under 8 MiB** — met: 5.88 MiB. The GUI uses only the `glow`,
+  `x11` and `wayland` eframe features, embeds Silkscreen, and does not link
+  default fonts, accessibility, clipboard or link-opening support.
+- **GUI under 60 MiB RSS** — not met on this Mesa/X11 machine (84.6 MiB).
+  Nearly all of that is the OpenGL driver's texture/state memory; the
+  application itself allocates only a few MiB.
+- **Daemon under 600 KiB and 2 MiB RSS** — not met (0.83 MiB / 2.7 MiB).
+  The mandated `jiff` (system tzdb + TZif parser), `serde` and `toml` stack,
+  plus Rust's standard panic/backtrace machinery, account for the floor.
+  Reaching 600 KiB on stable would mean dropping TOML or `jiff`, or building
+  `std` with nightly `panic_immediate_abort`; both conflict with the required
+  stack. Correctness was preferred over shaving the last ~270 KiB.
+- **Ring binary** — 6.61 MiB; audio decoding and the same GL stack are linked
+  only into `pixel-ring`, never into the daemon.
 
 ## Project layout
 

@@ -69,6 +69,7 @@ fn main() -> Result<()> {
         theme: config.settings.theme,
         use_24h: config.settings.use_24h,
         show_seconds: config.settings.show_seconds,
+        focused: false,
     };
 
     let options = eframe::NativeOptions {
@@ -217,6 +218,10 @@ struct RingApp {
     theme: Theme,
     use_24h: bool,
     show_seconds: bool,
+    /// The first frame asks the window manager to focus and raise the popup.
+    /// This matters on X11, where a newly mapped window can otherwise appear
+    /// behind the window that was focused when the alarm fired.
+    focused: bool,
 }
 
 impl RingApp {
@@ -263,6 +268,14 @@ impl eframe::App for RingApp {
         let palette = Palette::for_theme(self.theme);
         apply_style(&ctx, palette, self.theme);
 
+        if !self.focused {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+            ctx.send_viewport_cmd(egui::ViewportCommand::WindowLevel(
+                egui::WindowLevel::AlwaysOnTop,
+            ));
+            self.focused = true;
+        }
+
         let now = worldtime::local_snapshot(jiff::Timestamp::now());
         let clock = now.clock(self.use_24h, self.show_seconds);
 
@@ -274,51 +287,60 @@ impl eframe::App for RingApp {
                     .stroke(egui::Stroke::new(2.0, palette.border)),
             )
             .show(root, |ui| {
-                ui.horizontal(|ui| {
-                    ui.label(
-                        egui::RichText::new("!! ALARM !!")
-                            .color(palette.accent)
-                            .size(20.0)
-                            .strong(),
-                    );
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                // Reserve a fixed strip for the actions so they stay visible
+                // even when a long note needs to scroll.
+                let action_height = 66.0;
+                let body_height = (ui.available_height() - action_height).max(0.0);
+                egui::ScrollArea::vertical()
+                    .id_salt("ring-body")
+                    .max_height(body_height)
+                    .auto_shrink([false, true])
+                    .show(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.label(
+                                egui::RichText::new("!! ALARM !!")
+                                    .color(palette.accent)
+                                    .size(20.0)
+                                    .strong(),
+                            );
+                            ui.with_layout(
+                                egui::Layout::right_to_left(egui::Align::Center),
+                                |ui| {
+                                    ui.label(
+                                        egui::RichText::new(clock)
+                                            .color(palette.muted)
+                                            .size(15.0)
+                                            .monospace(),
+                                    );
+                                },
+                            );
+                        });
+                        ui.add_space(6.0);
+                        ui.separator();
+                        ui.add_space(10.0);
+
                         ui.label(
-                            egui::RichText::new(clock)
-                                .color(palette.muted)
-                                .size(15.0)
-                                .monospace(),
+                            egui::RichText::new(&self.label)
+                                .color(palette.text)
+                                .size(27.0),
                         );
-                    });
-                });
-                ui.add_space(6.0);
-                ui.separator();
-                ui.add_space(10.0);
+                        ui.add_space(4.0);
+                        ui.label(
+                            egui::RichText::new(if self.is_timer {
+                                "Your timer finished"
+                            } else {
+                                "Time to wake up"
+                            })
+                            .color(palette.muted)
+                            .size(13.0),
+                        );
 
-                ui.label(
-                    egui::RichText::new(&self.label)
-                        .color(palette.text)
-                        .size(27.0),
-                );
-                ui.add_space(4.0);
-                ui.label(
-                    egui::RichText::new(if self.is_timer {
-                        "Your timer finished"
-                    } else {
-                        "Time to wake up"
-                    })
-                    .color(palette.muted)
-                    .size(13.0),
-                );
-
-                if !self.note.trim().is_empty() {
-                    ui.add_space(10.0);
-                    egui::Frame::NONE
-                        .fill(palette.panel)
-                        .stroke(egui::Stroke::new(2.0, palette.border))
-                        .inner_margin(10.0)
-                        .show(ui, |ui| {
-                            egui::ScrollArea::vertical()
-                                .max_height(88.0)
+                        if !self.note.trim().is_empty() {
+                            ui.add_space(10.0);
+                            egui::Frame::NONE
+                                .fill(palette.panel)
+                                .stroke(egui::Stroke::new(2.0, palette.border))
+                                .inner_margin(10.0)
                                 .show(ui, |ui| {
                                     ui.add(
                                         egui::Label::new(
@@ -329,47 +351,53 @@ impl eframe::App for RingApp {
                                         .wrap(),
                                     );
                                 });
-                        });
-                }
-
-                if let Some(error) = &self.audio_error {
-                    ui.add_space(8.0);
-                    ui.label(
-                        egui::RichText::new(format!("Audio unavailable: {error}"))
-                            .color(palette.warning)
-                            .size(12.0),
-                    );
-                }
-                if let Some(error) = &self.snooze_error {
-                    ui.add_space(8.0);
-                    ui.label(egui::RichText::new(error).color(palette.warning).size(12.0));
-                }
-
-                ui.with_layout(egui::Layout::bottom_up(egui::Align::Center), |ui| {
-                    ui.add_space(2.0);
-                    ui.horizontal(|ui| {
-                        if !self.is_timer && self.alarm_id.is_some() {
-                            let snooze = pixel_button(
-                                ui,
-                                format!("SNOOZE {}m", self.snooze_minutes),
-                                palette.accent,
-                                palette.bg,
-                            );
-                            if snooze.clicked() {
-                                self.snooze(&ctx);
-                            }
                         }
-                        let dismiss =
-                            pixel_button(ui, "DISMISS".to_owned(), palette.warning, palette.bg);
-                        if dismiss.clicked() {
-                            self.dismiss(&ctx);
+
+                        if let Some(error) = &self.audio_error {
+                            ui.add_space(8.0);
+                            ui.label(
+                                egui::RichText::new(format!("Audio unavailable: {error}"))
+                                    .color(palette.warning)
+                                    .size(12.0),
+                            );
+                        }
+                        if let Some(error) = &self.snooze_error {
+                            ui.add_space(8.0);
+                            ui.label(egui::RichText::new(error).color(palette.warning).size(12.0));
                         }
                     });
-                    ui.label(
-                        egui::RichText::new("S = snooze  ·  Esc = dismiss")
-                            .color(palette.muted)
-                            .size(11.0),
-                    );
+
+                let remaining = ui.available_height();
+                if remaining > action_height {
+                    ui.add_space(remaining - action_height);
+                }
+                ui.label(
+                    egui::RichText::new(if !self.is_timer && self.alarm_id.is_some() {
+                        "S = snooze  ·  Esc = dismiss"
+                    } else {
+                        "Esc = dismiss"
+                    })
+                    .color(palette.muted)
+                    .size(11.0),
+                );
+                ui.add_space(2.0);
+                ui.horizontal(|ui| {
+                    if !self.is_timer && self.alarm_id.is_some() {
+                        let snooze = pixel_button(
+                            ui,
+                            format!("SNOOZE {}m", self.snooze_minutes),
+                            palette.accent,
+                            palette.bg,
+                        );
+                        if snooze.clicked() {
+                            self.snooze(&ctx);
+                        }
+                    }
+                    let dismiss =
+                        pixel_button(ui, "DISMISS".to_owned(), palette.warning, palette.bg);
+                    if dismiss.clicked() {
+                        self.dismiss(&ctx);
+                    }
                 });
             });
 

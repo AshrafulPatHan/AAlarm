@@ -88,6 +88,9 @@ pub fn show(app: &mut App, ui: &mut egui::Ui) {
                 egui_extras::DatePickerButton::new(&mut app.calendar.date)
                     .id_salt("calendar-date")
                     .format("%Y-%m-%d")
+                    // The built-in icon is an emoji that the embedded pixel font
+                    // does not contain; we render our own label instead.
+                    .show_icon(false)
                     .highlight_weekends(true),
             );
             if theme::secondary_button(ui, "TODAY", palette).clicked() {

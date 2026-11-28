@@ -48,12 +48,11 @@ jiff = { version = "0.2.46", default-features = false, features = [
 serde = { version = "1.0", features = ["derive"] }
 toml = "1.2"
 
+# Only the features we actually use. In particular we embed our own pixel font
+# (`default_fonts` off), and skip accessibility, clipboard, link-opening and
+# system-font support to keep the GUI and ring binaries small.
 eframe = { version = "0.37", default-features = false, features = [
-    "accesskit",
-    "clipboard",
-    "default_fonts",
     "glow",
-    "links",
     "wayland",
     "x11",
 ] }
