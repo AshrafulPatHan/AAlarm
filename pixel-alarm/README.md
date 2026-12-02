@@ -117,8 +117,12 @@ for development. The GUI and ring window use the system theme preference from
 
 ### Install
 
+See [`install.md`](install.md) for detailed install, uninstall and disk-cleanup
+instructions, including what was downloaded during development and how to
+reclaim it.
+
 ```sh
-./packaging/install.sh                 # /usr/local
+sudo ./packaging/install.sh            # /usr/local (needs root)
 PREFIX="$HOME/.local" ./packaging/install.sh
 DESTDIR=/tmp/pkg PREFIX=/usr ./packaging/install.sh   # packaging
 ```
@@ -135,7 +139,8 @@ Uninstall only removes installed files; your `alarms.toml` and custom sounds are
 left alone:
 
 ```sh
-./packaging/install.sh uninstall
+sudo ./packaging/install.sh uninstall            # /usr/local install
+PREFIX="$HOME/.local" ./packaging/install.sh uninstall
 ```
 
 ## Configuration
@@ -344,6 +349,7 @@ pixel-alarm/
 ├── Cargo.lock
 ├── LICENSE
 ├── README.md
+├── install.md                 # install, uninstall and disk-cleanup guide
 ├── src/lib.rs                 # empty test harness package
 ├── tests/                     # root integration tests
 │   ├── ipc_test.rs
